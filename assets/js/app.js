@@ -343,6 +343,17 @@
 
             const totalTarget = form.querySelector('[data-order-total]');
             if (totalTarget) totalTarget.textContent = formatRupiah(total);
+            const selectedMethod = form.querySelector('[name="metode"]')?.selectedOptions[0];
+            const isCashPayment = selectedMethod?.dataset.cashPayment === '1';
+            const cashPaymentField = form.querySelector('[data-cash-payment-field]');
+            const cashChangeField = form.querySelector('[data-cash-change-field]');
+            if (cashPaymentField) cashPaymentField.hidden = !isCashPayment;
+            if (cashChangeField) cashChangeField.hidden = !isCashPayment;
+            const changeTarget = form.querySelector('[data-order-change]');
+            if (changeTarget && isCashPayment) {
+                const paid = Number(form.querySelector('[name="jumlah_bayar"]')?.value || 0);
+                changeTarget.value = formatRupiah(Math.max(0, paid - total));
+            }
         };
 
         form.addEventListener('input', calculate);

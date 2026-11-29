@@ -34,10 +34,10 @@ page_title('Laporan', 'Penjualan', 'Laporan pesanan berdasarkan periode yang dip
 </section>
 <section class="panel">
     <div class="panel-heading"><h2>Rincian pesanan</h2></div>
-    <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Kode</th><th>Sumber</th><th>Pelanggan</th><th>Status</th><th>Total</th></tr></thead><tbody>
-    <?php if (!$orders) table_empty_row(6, 'Tidak ada penjualan pada periode tersebut.'); ?>
+    <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Kode</th><th>Sumber</th><th>Pelanggan</th><th>Status</th><th>Total</th><th>Aksi</th></tr></thead><tbody>
+    <?php if (!$orders) table_empty_row(7, 'Tidak ada penjualan pada periode tersebut.'); ?>
     <?php foreach ($orders as $order): ?>
-        <tr><td><?= e($order['created_at']) ?></td><td><?= e($order['kode_pesanan']) ?></td><td><?= e(ucfirst($order['sumber'])) ?></td><td><?= e($order['nama_pelanggan'] ?? 'Pelanggan') ?></td><td><?= status_badge($order['status_pesanan']) ?></td><td><?= e(rupiah($order['total'])) ?></td></tr>
+        <tr><td><?= e($order['created_at']) ?></td><td><?= e($order['kode_pesanan']) ?></td><td><?= e(ucfirst($order['sumber'])) ?></td><td><?= e($order['nama_pelanggan'] ?? 'Pelanggan') ?></td><td><?= status_badge($order['status_pesanan']) ?></td><td><?= e(rupiah($order['total'])) ?></td><td><?php if ($order['sumber'] === 'kasir'): ?><a class="button button-small button-outline" href="<?= e(app_base_path() . '/pos_receipt.php?order=' . (int) $order['id']) ?>" target="_blank" rel="noopener">Cetak struk</a><?php endif; ?></td></tr>
     <?php endforeach; ?>
     </tbody></table></div>
 </section>

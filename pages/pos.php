@@ -22,17 +22,19 @@ page_title('Transaksi', 'Kasir', 'Pilih produk atau racik Seblak Prasmanan, lalu
     </section>
     <section class="panel">
         <div class="panel-heading"><h2>Pembayaran awal</h2></div>
-        <div class="form-row">
-            <label>Jumlah dibayar<input type="number" name="jumlah_bayar" min="0" step="1000" value="0"><small>Masukkan 0 jika pelanggan membayar nanti.</small></label>
+        <div class="form-row form-row-three">
             <?php if ($paymentMethods): ?>
-                <label>Metode<select name="metode" required>
+                <label>Metode pembayaran<select name="metode" data-payment-method>
+                    <option value="">Belum dibayar / bayar nanti</option>
                     <?php foreach ($paymentMethods as $method): ?>
-                        <option value="<?= (int) $method['id'] ?>"><?= e($method['nama']) ?><?php if ($method['tipe'] === 'rekening' && $method['nomor_rekening']): ?> - <?= e($method['nomor_rekening']) ?><?php endif; ?><?php if ($method['tipe'] === 'rekening' && $method['nama_penerima']): ?> (<?= e($method['nama_penerima']) ?>)<?php endif; ?><?= $method['detail'] ? ' - ' . e($method['detail']) : '' ?></option>
+                        <option value="<?= (int) $method['id'] ?>" data-cash-payment="<?= preg_match('/\b(?:tunai|cash)\b/i', (string) $method['nama']) ? '1' : '0' ?>"><?= e($method['nama']) ?><?php if ($method['tipe'] === 'rekening' && $method['nomor_rekening']): ?> - <?= e($method['nomor_rekening']) ?><?php endif; ?><?php if ($method['tipe'] === 'rekening' && $method['nama_penerima']): ?> (<?= e($method['nama_penerima']) ?>)<?php endif; ?><?= $method['detail'] ? ' - ' . e($method['detail']) : '' ?></option>
                     <?php endforeach; ?>
                 </select></label>
             <?php else: ?>
                 <div class="empty-state">Belum ada metode pembayaran aktif. <a href="<?= e(app_base_path() . '/index.php?page=settings') ?>">Atur metode pembayaran</a>.</div>
             <?php endif; ?>
+            <label data-cash-payment-field hidden>Uang diterima<input type="number" name="jumlah_bayar" min="0" step="1000" value="0" inputmode="numeric"><small>Masukkan jumlah uang tunai yang diterima.</small></label>
+            <label data-cash-change-field hidden>Kembalian<input type="text" value="Rp 0" readonly aria-live="polite" data-order-change></label>
         </div>
         <label>Catatan pesanan<textarea name="catatan" rows="2"></textarea></label>
         <div class="form-actions"><a class="button button-outline" href="<?= e(app_base_path() . '/index.php') ?>">Batal</a><button class="button button-primary" type="submit">Simpan pesanan kasir</button></div>

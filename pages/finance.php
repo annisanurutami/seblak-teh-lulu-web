@@ -12,8 +12,9 @@ $sales = (float) db_one(
     ['from_date' => $from, 'to_date' => $to]
 )['amount'];
 $incomeQuery = db()->prepare(
-    "SELECT COALESCE(SUM(jumlah_bayar), 0) FROM payments
-     WHERE DATE(tanggal_bayar) BETWEEN :from_date AND :to_date"
+    "SELECT COALESCE(SUM(LEAST(p.jumlah_bayar, o.total)), 0)
+     FROM payments p JOIN orders o ON o.id = p.order_id
+     WHERE DATE(p.tanggal_bayar) BETWEEN :from_date AND :to_date"
 );
 $incomeQuery->execute(['from_date' => $from, 'to_date' => $to]);
 $income = (float) $incomeQuery->fetchColumn();
@@ -44,7 +45,9 @@ page_title('Laporan admin', 'Laporan keuangan', 'Pemasukan pembayaran penjualan,
     <?php $daily = db_all(
         "SELECT day_date AS tanggal, SUM(income) AS pemasukan, SUM(expense) AS pengeluaran
          FROM (
-            SELECT DATE(tanggal_bayar) AS day_date, jumlah_bayar AS income, 0 AS expense FROM payments WHERE DATE(tanggal_bayar) BETWEEN :from_payments AND :to_payments
+            SELECT DATE(p.tanggal_bayar) AS day_date, LEAST(p.jumlah_bayar, o.total) AS income, 0 AS expense
+            FROM payments p JOIN orders o ON o.id = p.order_id
+            WHERE DATE(p.tanggal_bayar) BETWEEN :from_payments AND :to_payments
             UNION ALL
             SELECT tanggal AS day_date, 0 AS income, jumlah AS expense FROM finance_entries WHERE jenis = 'pengeluaran' AND tanggal BETWEEN :from_entries AND :to_entries
          ) cash GROUP BY day_date ORDER BY day_date DESC",

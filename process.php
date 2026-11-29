@@ -7,6 +7,7 @@ require_once __DIR__ . '/includes/domain.php';
 $user = require_login();
 $action = (string) ($_POST['action'] ?? '');
 $page = (string) ($_POST['return_page'] ?? 'dashboard');
+$redirectTo = null;
 $pageMap = [
     'category_save' => 'categories',
     'product_save' => 'products',
@@ -343,18 +344,25 @@ try {
                 throw new InvalidArgumentException('Nama pelanggan wajib diisi.');
             }
             $orderType = (string) ($_POST['jenis_pesanan'] ?? 'takeaway');
-            $payment = nonnegative_money($_POST['jumlah_bayar'] ?? 0, 'Pembayaran');
+            $cashReceived = nonnegative_money($_POST['jumlah_bayar'] ?? 0, 'Pembayaran');
+            $total = array_sum(array_column($items, 'total'));
+            $payment = 0.0;
             $paymentMethod = '';
-            if ($payment > 0) {
-                $paymentMethodId = positive_int($_POST['metode'] ?? null, 'Metode pembayaran');
+            $paymentMethodId = (int) ($_POST['metode'] ?? 0);
+            if ($paymentMethodId > 0) {
                 $method = db_one('SELECT nama FROM payment_methods WHERE id = :id AND status = 1', ['id' => $paymentMethodId]);
                 if (!$method) {
                     throw new InvalidArgumentException('Pilih metode pembayaran yang masih aktif.');
                 }
-                $paymentMethod = $method['nama'];
+                $isCashPayment = preg_match('/\b(?:tunai|cash)\b/i', (string) $method['nama']) === 1;
+                $payment = $isCashPayment ? $cashReceived : $total;
+                if ($payment > 0) {
+                    $paymentMethod = $method['nama'];
+                }
+            } elseif ($cashReceived > 0) {
+                throw new InvalidArgumentException('Pilih metode pembayaran untuk mencatat pembayaran.');
             }
-            $total = array_sum(array_column($items, 'total'));
-            if (!in_array($orderType, ['dine_in', 'takeaway'], true) || $payment > $total) {
+            if (!in_array($orderType, ['dine_in', 'takeaway'], true)) {
                 throw new InvalidArgumentException('Data pesanan atau pembayaran tidak valid.');
             }
             $orderId = create_order(
@@ -368,6 +376,7 @@ try {
                 $paymentMethod
             );
             set_flash('success', 'Pesanan kasir berhasil disimpan. Nomor pesanan #' . $orderId . '.');
+            $redirectTo = app_base_path() . '/pos_receipt.php?order=' . $orderId . '&print=1';
             break;
 
         case 'order_status':
@@ -663,7 +672,7 @@ try {
     }
 }
 
-header('Location: ' . app_base_path() . '/index.php?page=' . rawurlencode($page));
+header('Location: ' . ($redirectTo ?: app_base_path() . '/index.php?page=' . rawurlencode($page)));
 exit;
 
 function parse_variant_choices(mixed $names, mixed $prices): array

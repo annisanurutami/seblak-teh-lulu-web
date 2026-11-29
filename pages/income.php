@@ -6,7 +6,7 @@ require_once __DIR__ . '/../includes/page_guard.php';
 
 [$from, $to] = valid_date_range();
 $payments = db_all(
-    'SELECT p.tanggal_bayar, p.jumlah_bayar, p.metode, o.kode_pesanan, o.nama_pelanggan, u.nama AS petugas
+    'SELECT p.tanggal_bayar, LEAST(p.jumlah_bayar, o.total) AS jumlah_bayar, p.metode, o.kode_pesanan, o.nama_pelanggan, u.nama AS petugas
      FROM payments p
      JOIN orders o ON o.id = p.order_id
      LEFT JOIN users u ON u.id = p.user_id
@@ -16,9 +16,10 @@ $payments = db_all(
     ['from_date' => $from, 'to_date' => $to]
 );
 $totalIncome = (float) db_one(
-    'SELECT COALESCE(SUM(jumlah_bayar), 0) AS total
-     FROM payments
-     WHERE DATE(tanggal_bayar) BETWEEN :from_date AND :to_date',
+    'SELECT COALESCE(SUM(LEAST(p.jumlah_bayar, o.total)), 0) AS total
+     FROM payments p
+     JOIN orders o ON o.id = p.order_id
+     WHERE DATE(p.tanggal_bayar) BETWEEN :from_date AND :to_date',
     ['from_date' => $from, 'to_date' => $to]
 )['total'];
 $paymentCount = (int) db_one(

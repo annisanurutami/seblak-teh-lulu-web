@@ -714,6 +714,12 @@ h1 {
     outline: none;
 }
 
+.order-form input[readonly] {
+    background: #f7f4f1;
+    color: #766d67;
+    cursor: not-allowed;
+}
+
 select {
     appearance: none;
     -webkit-appearance: none;
@@ -3357,11 +3363,13 @@ tr:last-child td {
 .receipt {
     width: min(100%, 620px);
     margin: 0 auto;
-    padding: 28px;
+    padding: 22px;
     border: 1px solid #e8dfd3;
     border-radius: 16px;
     background: #fffdfa;
     box-shadow: 0 8px 26px rgba(67, 45, 28, .06);
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 .receipt-header,
@@ -3375,8 +3383,17 @@ tr:last-child td {
 
 .receipt-header {
     justify-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
     text-align: center;
+}
+
+.receipt-header .brand-logo {
+    width: 36px;
+    height: 36px;
+}
+
+.receipt-header h1 {
+    font-size: 20px;
 }
 
 .receipt-header h1,
@@ -3389,7 +3406,7 @@ tr:last-child td {
 .receipt-item small,
 .receipt-note {
     color: #786b61;
-    font-size: 12px;
+    font-size: 10px;
 }
 
 .receipt-meta {
@@ -3400,23 +3417,53 @@ tr:last-child td {
 
 .receipt-items {
     padding: 12px 0;
+    border-bottom: 1px dashed #d9cfc5;
 }
 
 .receipt-item {
+    min-width: 0;
     padding: 10px 0;
     border-bottom: 1px solid #eee6df;
 }
 
-.receipt-item-total,
-.receipt-total {
+.receipt-item-total {
     display: flex;
     justify-content: space-between;
     gap: 12px;
 }
 
+.receipt-item-total > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .receipt-total {
-    padding: 12px 0;
-    border-top: 1px dashed #d9cfc5;
+    display: grid;
+    gap: 8px;
+    padding: 14px 0;
+}
+
+.receipt-total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.receipt-total-row strong {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.receipt-grand-total {
+    padding-top: 8px;
+    border-top: 1px solid #eee6df;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.receipt-change {
+    color: #d65b2b;
 }
 
 .receipt-note {
@@ -3437,10 +3484,21 @@ tr:last-child td {
     }
 
     .receipt {
-        width: 100%;
+        width: 80mm;
+        max-width: 80mm;
+        padding: 4mm;
         border: 0;
         border-radius: 0;
         box-shadow: none;
+        font-size: 10px;
+    }
+
+    .receipt-header h1 {
+        font-size: 16px;
+    }
+
+    .receipt-grand-total {
+        font-size: 12px;
     }
 
     .receipt-actions {
